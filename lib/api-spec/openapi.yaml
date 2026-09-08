@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: operations
+    description: Station operations
 paths:
   /healthz:
     get:
@@ -24,7 +26,237 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [operations]
+      summary: Get the station dashboard
+      responses:
+        "200":
+          description: Dashboard snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+  /tanks:
+    get:
+      operationId: getTanks
+      tags: [operations]
+      summary: List fuel tanks
+      responses:
+        "200":
+          description: Fuel tanks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tank"
+  /tanks/{id}/replenishments:
+    post:
+      operationId: createReplenishment
+      tags: [operations]
+      summary: Record a tank replenishment
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplenishmentInput"
+      responses:
+        "201":
+          description: Replenishment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Replenishment"
+  /sales:
+    get:
+      operationId: getSales
+      tags: [operations]
+      summary: List recent fuel sales
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sale"
+    post:
+      operationId: createSale
+      tags: [operations]
+      summary: Record a fuel sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaleInput"
+      responses:
+        "201":
+          description: Sale recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sale"
+  /fuel-types:
+    get:
+      operationId: getFuelTypes
+      tags: [operations]
+      summary: List fuel types and current prices
+      responses:
+        "200":
+          description: Fuel types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FuelType"
+  /fuel-types/{id}/price:
+    patch:
+      operationId: updateFuelPrice
+      tags: [operations]
+      summary: Update a fuel price
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceUpdate"
+      responses:
+        "200":
+          description: Updated fuel type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FuelType"
+  /staff:
+    get:
+      operationId: getStaff
+      tags: [operations]
+      summary: List station staff
+      responses:
+        "200":
+          description: Staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Staff"
+  /shifts:
+    get:
+      operationId: getShifts
+      tags: [operations]
+      summary: List shifts
+      responses:
+        "200":
+          description: Shifts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shift"
+    post:
+      operationId: createShift
+      tags: [operations]
+      summary: Open a shift
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShiftInput"
+      responses:
+        "201":
+          description: Shift opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shift"
+  /shifts/{id}/close:
+    post:
+      operationId: closeShift
+      tags: [operations]
+      summary: Close a shift
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Closed shift
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Shift"
+  /reconciliations:
+    get:
+      operationId: getReconciliations
+      tags: [operations]
+      summary: List daily cash reconciliations
+      responses:
+        "200":
+          description: Reconciliations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reconciliation"
+    post:
+      operationId: createReconciliation
+      tags: [operations]
+      summary: Close a business day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReconciliationInput"
+      responses:
+        "201":
+          description: Reconciliation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reconciliation"
+  /activity:
+    get:
+      operationId: getActivity
+      tags: [operations]
+      summary: Get recent station activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +265,154 @@ components:
           type: string
       required:
         - status
+    Dashboard:
+      type: object
+      required: [todaySales, todayLiters, activeShift, alerts, tankSummary, salesTrend]
+      properties:
+        todaySales: { type: number }
+        todayLiters: { type: number }
+        activeShift:
+          anyOf:
+            - $ref: "#/components/schemas/Shift"
+            - type: "null"
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        tankSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tank"
+        salesTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+    Tank:
+      type: object
+      required: [id, name, fuelType, capacity, currentLevel, alertThreshold, levelPercent, status]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        fuelType: { type: string }
+        capacity: { type: number }
+        currentLevel: { type: number }
+        alertThreshold: { type: number }
+        levelPercent: { type: number }
+        status: { type: string, enum: [healthy, warning, critical] }
+    FuelType:
+      type: object
+      required: [id, name, price, unit, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number }
+        unit: { type: string }
+        updatedAt: { type: string }
+    Staff:
+      type: object
+      required: [id, name, phone, role, status]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        role: { type: string }
+        status: { type: string, enum: [active, off] }
+    Shift:
+      type: object
+      required: [id, staffName, pumpName, startedAt, status, salesTotal, litersTotal]
+      properties:
+        id: { type: integer }
+        staffName: { type: string }
+        pumpName: { type: string }
+        startedAt: { type: string }
+        endedAt: { type: ["string", "null"] }
+        status: { type: string, enum: [open, closed] }
+        salesTotal: { type: number }
+        litersTotal: { type: number }
+    Sale:
+      type: object
+      required: [id, pumpName, staffName, fuelType, liters, amount, soldAt]
+      properties:
+        id: { type: integer }
+        pumpName: { type: string }
+        staffName: { type: string }
+        fuelType: { type: string }
+        liters: { type: number }
+        amount: { type: number }
+        soldAt: { type: string }
+    Replenishment:
+      type: object
+      required: [id, tankName, quantity, supplier, date]
+      properties:
+        id: { type: integer }
+        tankName: { type: string }
+        quantity: { type: number }
+        supplier: { type: string }
+        date: { type: string }
+    Reconciliation:
+      type: object
+      required: [id, date, calculatedTotal, countedAmount, difference, status]
+      properties:
+        id: { type: integer }
+        date: { type: string }
+        calculatedTotal: { type: number }
+        countedAmount: { type: number }
+        difference: { type: number }
+        status: { type: string, enum: [balanced, discrepancy] }
+    Alert:
+      type: object
+      required: [id, title, description, severity, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        severity: { type: string, enum: [warning, critical, info] }
+        createdAt: { type: string }
+    TrendPoint:
+      type: object
+      required: [label, amount, liters]
+      properties:
+        label: { type: string }
+        amount: { type: number }
+        liters: { type: number }
+    Activity:
+      type: object
+      required: [id, type, title, description, time]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [sale, replenishment, shift, price, cash] }
+        title: { type: string }
+        description: { type: string }
+        time: { type: string }
+    SaleInput:
+      type: object
+      required: [pumpName, staffName, fuelType, liters]
+      properties:
+        pumpName: { type: string, minLength: 1 }
+        staffName: { type: string, minLength: 1 }
+        fuelType: { type: string, minLength: 1 }
+        liters: { type: number, exclusiveMinimum: 0 }
+    ReplenishmentInput:
+      type: object
+      required: [quantity, supplier]
+      properties:
+        quantity: { type: number, exclusiveMinimum: 0 }
+        supplier: { type: string, minLength: 1 }
+    PriceUpdate:
+      type: object
+      required: [price]
+      properties:
+        price: { type: number, exclusiveMinimum: 0 }
+    ShiftInput:
+      type: object
+      required: [staffName, pumpName]
+      properties:
+        staffName: { type: string, minLength: 1 }
+        pumpName: { type: string, minLength: 1 }
+    ReconciliationInput:
+      type: object
+      required: [date, countedAmount]
+      properties:
+        date: { type: string, minLength: 1 }
+        countedAmount: { type: number, minimum: 0 }
 
