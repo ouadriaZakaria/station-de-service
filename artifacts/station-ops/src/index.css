@@ -1,5 +1,5 @@
 @layer theme, base, clerk, components, utilities;
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sansation:wght@400;700&family=Space+Mono:wght@400;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@clerk/themes/shadcn.css';
@@ -115,10 +115,10 @@
   --chart-3: 204 48% 25%;
   --chart-4: 3 66% 48%;
   --chart-5: 205 15% 43%;
-  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-sans: 'Sansation', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'Space Mono', monospace;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-sm:
@@ -384,16 +384,16 @@
   body { min-width: 320px; }
   button, a, input, select { transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease, opacity .18s ease; }
   button { font-family: inherit; }
-  input, select { width: 100%; border: 1px solid hsl(var(--input)); border-radius: .7rem; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: .66rem .8rem; font-size: .75rem; outline: none; }
+  input, select { width: 100%; border: 1px solid hsl(var(--input)); border-radius: .55rem; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: .66rem .8rem; font-size: .75rem; outline: none; }
   input::placeholder { color: hsl(var(--muted-foreground) / .7); }
   input:focus, select:focus { border-color: hsl(var(--primary) / .6); box-shadow: 0 0 0 3px hsl(var(--accent) / .18); }
   select { min-height: 38px; }
 }
 
 @layer utilities {
-  .ops-grid { background-image: linear-gradient(hsl(var(--border) / .22) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / .22) 1px, transparent 1px); background-size: 24px 24px; }
+  .ops-grid { background-image: linear-gradient(hsl(var(--border) / .16) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / .16) 1px, transparent 1px); background-size: 28px 28px; }
   .ops-scanline { background: linear-gradient(90deg, transparent, hsl(var(--accent) / .85), transparent); height: 1px; }
-  .ops-card { border: 1px solid hsl(var(--card-border)); background: hsl(var(--card)); box-shadow: 0 10px 30px hsl(204 48% 15% / .06); }
+  .ops-card { border: 1px solid hsl(var(--card-border)); background: hsl(var(--card)); box-shadow: 0 7px 22px hsl(204 48% 15% / .055); }
   .ops-mono { font-family: var(--app-font-mono); letter-spacing: -.03em; }
   .ops-enter { animation: ops-enter .45s ease-out both; }
   .ops-delay-1 { animation-delay: .06s; }

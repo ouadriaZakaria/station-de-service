@@ -151,7 +151,7 @@ const clerkAppearance = {
     colorInput: "#f5f1e8",
     colorInputForeground: "#173246",
     colorNeutral: "#dfe4df",
-    fontFamily: "DM Sans, sans-serif",
+    fontFamily: "Sansation, sans-serif",
     borderRadius: "0.9rem",
   },
   elements: {
